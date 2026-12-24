@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const connectDB = async () => {
@@ -6,20 +7,9 @@ const connectDB = async () => {
 
         console.log("MongoDB Connected Successfully");
     } catch (error) {
-    console.error("Database Connection Failed:", error.message);
-
-    const servers = error.reason?.servers || error.cause?.servers;
-
-    if (servers) {
-        for (const [address, server] of servers) {
-            console.error("Server:", address);
-            console.error("Network Error:", server.error?.message);
-            console.error("Cause:", server.error?.cause);
-        }
+        console.error("Database Connection Failed:", error.message);
+        process.exit(1);
     }
-
-    process.exit(1);
-}
 };
 
 export default connectDB;
