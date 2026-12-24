@@ -6,10 +6,20 @@ const connectDB = async () => {
 
         console.log("MongoDB Connected Successfully");
     } catch (error) {
-        console.log("Database Connection Failed:", error.message);
-            console.error("Error Cause:", error.cause);
-        process.exit(1);
+    console.error("Database Connection Failed:", error.message);
+
+    const servers = error.reason?.servers || error.cause?.servers;
+
+    if (servers) {
+        for (const [address, server] of servers) {
+            console.error("Server:", address);
+            console.error("Network Error:", server.error?.message);
+            console.error("Cause:", server.error?.cause);
+        }
     }
+
+    process.exit(1);
+}
 };
 
 export default connectDB;
