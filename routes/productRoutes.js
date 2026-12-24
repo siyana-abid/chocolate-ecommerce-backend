@@ -16,7 +16,7 @@ import validate from "../middlewares/validateMiddleware.js";
 import {
     createProductSchema,
     updateProductSchema
-} from "../validations/productValidation.js";
+} from "../validations/ProductValidation.js";
 
 const router = express.Router();
 
