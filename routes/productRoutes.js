@@ -9,8 +9,8 @@ import {
     deleteProduct
 } from "../controllers/productController.js";
 
-import  protect from "../middlewares/authMiddleware.js";
-import  adminOnly  from "../middlewares/adminMiddleware.js";
+import protect from "../middlewares/authMiddleware.js";
+import adminOnly from "../middlewares/adminMiddleware.js";
 import validate from "../middlewares/validateMiddleware.js";
 
 import {
