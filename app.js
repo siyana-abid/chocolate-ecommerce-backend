@@ -2,6 +2,9 @@
 import express from "express";
 import cors from "cors";
 
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./config/swagger.js";
+
 import authRoutes from "./routes/authRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 
@@ -22,6 +25,7 @@ app.get("/", (req, res) => {
     res.send("Chocolate E-commerce API is running");
 });
 
+
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/users", userRoutes);
@@ -29,6 +33,7 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin/revenue", revenueRoutes);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // Error handler must be last
 app.use(errorHandler);
 

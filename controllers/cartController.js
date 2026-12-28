@@ -2,23 +2,106 @@
 import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
 
-// 1. Get logged-in user's cart
+// 1. Get logged-in user's cart using Aggregation
 export const getCart = async (req, res, next) => {
     try {
-        let cart = await Cart.findOne({ user: req.user._id })
-            .populate("items.product");
 
-        if (!cart) {
-            cart = await Cart.create({
+        // Find existing cart
+        let existingCart = await Cart.findOne({
+            user: req.user._id
+        });
+
+        // Create cart if not found
+        if (!existingCart) {
+            existingCart = await Cart.create({
                 user: req.user._id,
                 items: []
             });
         }
 
+        // If cart is empty, return empty cart
+        if (existingCart.items.length === 0) {
+            return res.status(200).json({
+                message: "Cart fetched successfully",
+                cart: {
+                    _id: existingCart._id,
+                    user: existingCart.user,
+                    items: [],
+                    totalQuantity: 0,
+                    totalAmount: 0
+                }
+            });
+        }
+
+        // Aggregation Pipeline
+        const cart = await Cart.aggregate([
+            {
+                $match: {
+                    user: req.user._id
+                }
+            },
+            {
+                $unwind: "$items"
+            },
+            {
+                $lookup: {
+                    from: "products",
+                    localField: "items.product",
+                    foreignField: "_id",
+                    as: "productDetails"
+                }
+            },
+            {
+                $unwind: "$productDetails"
+            },
+            {
+                $project: {
+                    user: 1,
+                    product: "$productDetails",
+                    quantity: "$items.quantity",
+                    subtotal: {
+                        $multiply: [
+                            "$items.quantity",
+                            "$productDetails.price"
+                        ]
+                    }
+                }
+            },
+            {
+                $group: {
+                    _id: "$_id",
+                    user: { $first: "$user" },
+
+                    items: {
+                        $push: {
+                            product: "$product",
+                            quantity: "$quantity",
+                            subtotal: "$subtotal"
+                        }
+                    },
+
+                    totalQuantity: {
+                        $sum: "$quantity"
+                    },
+
+                    totalAmount: {
+                        $sum: "$subtotal"
+                    }
+                }
+            }
+        ]);
+
         res.status(200).json({
             message: "Cart fetched successfully",
-            cart
+            cart: cart[0] || {
+                _id: existingCart._id,
+                user: existingCart.user,
+                items: [],
+                totalQuantity: 0,
+                totalAmount: 0
+            }
         });
+
     } catch (error) {
         next(error);
     }
@@ -80,13 +163,13 @@ export const addToCart = async (req, res, next) => {
         }
 
         await cart.save();
-
         await cart.populate("items.product");
 
         res.status(200).json({
             message: "Product added to cart successfully",
             cart
         });
+
     } catch (error) {
         next(error);
     }
@@ -149,6 +232,7 @@ export const updateCartQuantity = async (req, res, next) => {
             message: "Cart quantity updated successfully",
             cart
         });
+
     } catch (error) {
         next(error);
     }
@@ -183,11 +267,13 @@ export const removeFromCart = async (req, res, next) => {
         );
 
         await cart.save();
+        await cart.populate("items.product");
 
         res.status(200).json({
             message: "Product removed from cart successfully",
             cart
         });
+
     } catch (error) {
         next(error);
     }
