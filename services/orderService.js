@@ -1,0 +1,194 @@
+
+import Order from "../models/Order.js";
+import Cart from "../models/Cart.js";
+import Product from "../models/Product.js";
+
+// 1. Create Order
+export const createOrderService = async (userId, selectedProductIds) => {
+
+    if (
+        !Array.isArray(selectedProductIds) ||
+        selectedProductIds.length === 0
+    ) {
+        return {
+            statusCode: 400,
+            message: "Please select products to order"
+        };
+    }
+
+    const cart = await Cart.findOne({
+        user: userId
+    }).populate("items.product");
+
+    if (!cart || cart.items.length === 0) {
+        return {
+            statusCode: 400,
+            message: "Your cart is empty"
+        };
+    }
+
+    const selectedIds = [
+        ...new Set(selectedProductIds.map(id => id.toString()))
+    ];
+
+    const selectedItems = cart.items.filter(item =>
+        selectedIds.includes(item.product?._id.toString())
+    );
+
+    if (selectedItems.length !== selectedIds.length) {
+        return {
+            statusCode: 404,
+            message: "Some selected products were not found in cart"
+        };
+    }
+
+    let totalAmount = 0;
+    const orderItems = [];
+
+    for (const item of selectedItems) {
+
+        const product = item.product;
+
+        if (!product || product.isDeleted) {
+            return {
+                statusCode: 404,
+                message: "Product not found"
+            };
+        }
+
+        if (item.quantity > product.stock) {
+            return {
+                statusCode: 400,
+                message: `Not enough stock for ${product.name}`
+            };
+        }
+
+        orderItems.push({
+            product: product._id,
+            name: product.name,
+            price: product.price,
+            quantity: item.quantity
+        });
+
+        totalAmount += product.price * item.quantity;
+    }
+
+    // Reduce stock
+    for (const item of selectedItems) {
+        await Product.findByIdAndUpdate(
+            item.product._id,
+            {
+                $inc: { stock: -item.quantity }
+            }
+        );
+    }
+
+    // Create order
+    const order = await Order.create({
+        user: userId,
+        items: orderItems,
+        totalAmount
+    });
+
+    // Remove ordered products from cart
+    cart.items = cart.items.filter(item =>
+        !selectedIds.includes(item.product._id.toString())
+    );
+
+    await cart.save();
+
+    return {
+        statusCode: 201,
+        message: "Order placed successfully",
+        order
+    };
+};
+
+
+// 2. Get My Orders
+export const getMyOrdersService = async (userId) => {
+
+    const orders = await Order.find({
+        user: userId
+    }).populate("items.product");
+
+    return {
+        statusCode: 200,
+        message: "Orders fetched successfully",
+        orders
+    };
+};
+
+
+// 3. Get Single Order
+export const getOrderByIdService = async (orderId, userId) => {
+
+    const order = await Order.findOne({
+        _id: orderId,
+        user: userId
+    }).populate("items.product");
+
+    if (!order) {
+        return {
+            statusCode: 404,
+            message: "Order not found"
+        };
+    }
+
+    return {
+        statusCode: 200,
+        message: "Order fetched successfully",
+        order
+    };
+};
+
+
+// 4. Cancel Order
+export const cancelOrderService = async (orderId, userId) => {
+
+    const order = await Order.findOne({
+        _id: orderId,
+        user: userId
+    });
+
+    if (!order) {
+        return {
+            statusCode: 404,
+            message: "Order not found"
+        };
+    }
+
+    if (order.status !== "pending") {
+        return {
+            statusCode: 400,
+            message: "Only pending orders can be cancelled"
+        };
+    }
+
+    if (order.paymentStatus === "paid") {
+        return {
+            statusCode: 400,
+            message: "Paid order cancellation requires refund processing"
+        };
+    }
+
+    // Restore stock
+    for (const item of order.items) {
+        await Product.findByIdAndUpdate(
+            item.product,
+            {
+                $inc: { stock: item.quantity }
+            }
+        );
+    }
+
+    order.status = "cancelled";
+
+    await order.save();
+
+    return {
+        statusCode: 200,
+        message: "Order cancelled successfully",
+        order
+    };
+};
