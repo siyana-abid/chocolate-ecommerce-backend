@@ -17,7 +17,7 @@ export const createProductSchema = Joi.object({
     description: productFields.description.required(),
     price: productFields.price.required(),
     category: productFields.category.required(),
-    weight: productFields.weight.required(),
+weight: productFields.weight,
     stock: productFields.stock.required(),
     image: productFields.image.required()
 });

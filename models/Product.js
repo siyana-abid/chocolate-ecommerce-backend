@@ -26,9 +26,8 @@
             },
 
             weight: {
-                type: String,
-                required: true
-            },
+    type: String
+},
 
             stock: {
                 type: Number,
