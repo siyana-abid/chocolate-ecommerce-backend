@@ -5,7 +5,8 @@ import {
     getAllUsers,
     getUserById,
     updateUser,
-    deleteUser
+    deleteUser,
+    updateUserStatus
 } from "../controllers/userController.js";
 
 import protect from "../middlewares/authMiddleware.js";
@@ -38,6 +39,50 @@ const router = express.Router();
  */
 router.get("/", protect, adminOnly, getAllUsers);
 
+
+/**
+ * @swagger
+ * /api/users/{id}/status:
+ *   put:
+ *     summary: Block or unblock a user
+ *     tags: [Users]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: User ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - status
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [active, blocked]
+ *                 example: blocked
+ *     responses:
+ *       200:
+ *         description: User status updated successfully
+ *       400:
+ *         description: Invalid user status
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Admin access required or admin account cannot be blocked
+ *       404:
+ *         description: User not found
+ */
+router.put("/:id/status", protect, adminOnly, updateUserStatus);
+
+
 /**
  * @swagger
  * /api/users/{id}:
@@ -64,6 +109,7 @@ router.get("/", protect, adminOnly, getAllUsers);
  *         description: User not found
  */
 router.get("/:id", protect, adminOnly, getUserById);
+
 
 /**
  * @swagger
@@ -93,9 +139,6 @@ router.get("/:id", protect, adminOnly, getUserById);
  *               email:
  *                 type: string
  *                 example: siya@example.com
- *               password:
- *                 type: string
- *                 example: password123
  *     responses:
  *       200:
  *         description: User updated successfully
@@ -107,6 +150,7 @@ router.get("/:id", protect, adminOnly, getUserById);
  *         description: User not found
  */
 router.put("/:id", protect, adminOnly, updateUser);
+
 
 /**
  * @swagger

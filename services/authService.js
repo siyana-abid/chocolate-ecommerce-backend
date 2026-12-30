@@ -1,4 +1,3 @@
-
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import generateToken from "../utils/generateToken.js";
@@ -36,7 +35,8 @@ export const registerUserService = async (userData) => {
             id: user._id,
             name: user.name,
             email: user.email,
-            role: user.role
+            role: user.role,
+            status: user.status || "active"
         }
     };
 };
@@ -54,6 +54,14 @@ export const loginUserService = async (userData) => {
         return {
             statusCode: 401,
             message: "Invalid email or password"
+        };
+    }
+
+    // Check blocked status
+    if (user.status === "blocked") {
+        return {
+            statusCode: 403,
+            message: "Your account has been blocked. Please contact support."
         };
     }
 
@@ -81,7 +89,8 @@ export const loginUserService = async (userData) => {
             id: user._id,
             name: user.name,
             email: user.email,
-            role: user.role
+            role: user.role,
+            status: user.status || "active"
         }
     };
 };

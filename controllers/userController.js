@@ -3,7 +3,8 @@ import {
     getAllUsersService,
     getUserByIdService,
     updateUserService,
-    deleteUserService
+    deleteUserService,
+    updateUserStatusService
 } from "../services/userService.js";
 
 
@@ -87,6 +88,26 @@ export const deleteUser = async (req, res, next) => {
 
         res.status(200).json({
             message: "User deleted successfully"
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+// 5. Block / Unblock user
+export const updateUserStatus = async (req, res, next) => {
+    try {
+
+        const result = await updateUserStatusService(
+            req.params.id,
+            req.body.status
+        );
+
+        res.status(result.statusCode).json({
+            message: result.message,
+            ...(result.user && { user: result.user })
         });
 
     } catch (error) {

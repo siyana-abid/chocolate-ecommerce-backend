@@ -48,3 +48,47 @@ export const deleteUserService = async (userId) => {
 
     return user;
 };
+
+
+// 5. Block / Unblock user
+export const updateUserStatusService = async (userId, status) => {
+
+    if (!["active", "blocked"].includes(status)) {
+        return {
+            statusCode: 400,
+            message: "Invalid user status"
+        };
+    }
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+        return {
+            statusCode: 404,
+            message: "User not found"
+        };
+    }
+
+    if (user.role === "admin") {
+        return {
+            statusCode: 403,
+            message: "Admin account cannot be blocked"
+        };
+    }
+
+    user.status = status;
+
+    await user.save();
+
+    return {
+        statusCode: 200,
+        message: `User ${status === "blocked" ? "blocked" : "unblocked"} successfully`,
+        user: {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            status: user.status
+        }
+    };
+};

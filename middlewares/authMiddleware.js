@@ -1,3 +1,4 @@
+
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
@@ -29,6 +30,13 @@ const protect = async (req, res, next) => {
         if (!user) {
             return res.status(401).json({
                 message: "User not found"
+            });
+        }
+
+        // Check blocked status
+        if (user.status === "blocked") {
+            return res.status(403).json({
+                message: "Your account has been blocked. Please contact support."
             });
         }
 
