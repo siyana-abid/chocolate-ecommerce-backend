@@ -19,11 +19,12 @@
                 min: 0
             },
 
-            category: {
-                type: String,
-                required: true,
-                enum: ["dark", "milk", "white", "gift box"]
-            },
+       category: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true
+},
 
             weight: {
     type: String
