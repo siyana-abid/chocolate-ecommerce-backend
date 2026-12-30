@@ -5,10 +5,12 @@ import {
     createOrder,
     getMyOrders,
     getOrderById,
-    cancelOrder
+    cancelOrder,
+    getRecentOrders
 } from "../controllers/orderController.js";
 
 import protect from "../middlewares/authMiddleware.js";
+import adminOnly from "../middlewares/adminMiddleware.js";
 
 const router = express.Router();
 
@@ -95,6 +97,24 @@ router.get("/my-orders", protect, getMyOrders);
  *         description: Order not found
  */
 router.put("/cancel/:id", protect, cancelOrder);
+
+/**
+ * @swagger
+ * /api/orders/recent:
+ *   get:
+ *     summary: Get latest 5 orders (Admin)
+ *     tags: [Orders]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Recent orders fetched successfully
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Admin access required
+ */
+router.get("/recent", protect, adminOnly, getRecentOrders);
 
 /**
  * @swagger

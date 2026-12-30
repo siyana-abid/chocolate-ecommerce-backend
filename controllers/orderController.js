@@ -1,9 +1,9 @@
-
 import {
     createOrderService,
     getMyOrdersService,
     getOrderByIdService,
-    cancelOrderService
+    cancelOrderService,
+    getRecentOrdersService
 } from "../services/orderService.js";
 
 
@@ -76,6 +76,23 @@ export const cancelOrder = async (req, res, next) => {
         res.status(result.statusCode).json({
             message: result.message,
             ...(result.order && { order: result.order })
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+// 5. Get Recent Orders (Admin)
+export const getRecentOrders = async (req, res, next) => {
+    try {
+
+        const result = await getRecentOrdersService();
+
+        res.status(result.statusCode).json({
+            message: result.message,
+            orders: result.orders
         });
 
     } catch (error) {

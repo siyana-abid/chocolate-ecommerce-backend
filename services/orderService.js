@@ -1,4 +1,3 @@
-
 import Order from "../models/Order.js";
 import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
@@ -190,5 +189,21 @@ export const cancelOrderService = async (orderId, userId) => {
         statusCode: 200,
         message: "Order cancelled successfully",
         order
+    };
+};
+
+
+// 5. Get Recent Orders (Admin)
+export const getRecentOrdersService = async () => {
+
+    const orders = await Order.find()
+        .populate("user", "name email")
+        .sort({ createdAt: -1 })
+        .limit(5);
+
+    return {
+        statusCode: 200,
+        message: "Recent orders fetched successfully",
+        orders
     };
 };
