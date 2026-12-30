@@ -7,7 +7,8 @@ import {
     getOrderById,
     cancelOrder,
     getRecentOrders,
-    getAllOrders
+    getAllOrders,
+    updateOrderStatus
 } from "../controllers/orderController.js";
 
 import protect from "../middlewares/authMiddleware.js";
@@ -111,6 +112,52 @@ router.get("/recent", protect, adminOnly, getRecentOrders);
  *         description: Admin access required
  */
 router.get("/all", protect, adminOnly, getAllOrders);
+
+/**
+ * @swagger
+ * /api/orders/{id}/status:
+ *   put:
+ *     summary: Update order status (Admin)
+ *     tags: [Orders]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Order ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - status
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum:
+ *                   - pending
+ *                   - confirmed
+ *                   - shipped
+ *                   - delivered
+ *                   - cancelled
+ *     responses:
+ *       200:
+ *         description: Order status updated successfully
+ *       400:
+ *         description: Invalid status transition
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Admin access required
+ *       404:
+ *         description: Order not found
+ */
+router.put("/:id/status", protect, adminOnly, updateOrderStatus);
 
 /**
  * @swagger

@@ -1,10 +1,10 @@
+
 import Order from "../models/Order.js";
 import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
 
 // 1. Create Order
 export const createOrderService = async (userId, selectedProductIds) => {
-
     if (
         !Array.isArray(selectedProductIds) ||
         selectedProductIds.length === 0
@@ -45,7 +45,6 @@ export const createOrderService = async (userId, selectedProductIds) => {
     const orderItems = [];
 
     for (const item of selectedItems) {
-
         const product = item.product;
 
         if (!product || product.isDeleted) {
@@ -103,10 +102,8 @@ export const createOrderService = async (userId, selectedProductIds) => {
     };
 };
 
-
 // 2. Get My Orders
 export const getMyOrdersService = async (userId) => {
-
     const orders = await Order.find({
         user: userId
     }).populate("items.product");
@@ -118,10 +115,8 @@ export const getMyOrdersService = async (userId) => {
     };
 };
 
-
 // 3. Get Single Order
 export const getOrderByIdService = async (orderId, userId) => {
-
     const order = await Order.findOne({
         _id: orderId,
         user: userId
@@ -141,10 +136,8 @@ export const getOrderByIdService = async (orderId, userId) => {
     };
 };
 
-
 // 4. Cancel Order
 export const cancelOrderService = async (orderId, userId) => {
-
     const order = await Order.findOne({
         _id: orderId,
         user: userId
@@ -182,7 +175,6 @@ export const cancelOrderService = async (orderId, userId) => {
     }
 
     order.status = "cancelled";
-
     await order.save();
 
     return {
@@ -192,10 +184,8 @@ export const cancelOrderService = async (orderId, userId) => {
     };
 };
 
-
 // 5. Get Recent Orders (Admin)
 export const getRecentOrdersService = async () => {
-
     const orders = await Order.find()
         .populate("user", "name email")
         .sort({ createdAt: -1 })
@@ -207,6 +197,7 @@ export const getRecentOrdersService = async () => {
         orders
     };
 };
+
 // 6. Get All Orders (Admin)
 export const getAllOrdersService = async () => {
     const orders = await Order.find()
@@ -217,5 +208,75 @@ export const getAllOrdersService = async () => {
         statusCode: 200,
         message: "All orders fetched successfully",
         orders
+    };
+};
+
+// 7. Update Order Status (Admin)
+export const updateOrderStatusService = async (orderId, newStatus) => {
+    const allowedTransitions = {
+        pending: ["confirmed", "cancelled"],
+        confirmed: ["shipped", "cancelled"],
+        shipped: ["delivered"],
+        delivered: [],
+        cancelled: []
+    };
+
+    const allowedStatuses = [
+        "pending",
+        "confirmed",
+        "shipped",
+        "delivered",
+        "cancelled"
+    ];
+
+    if (!allowedStatuses.includes(newStatus)) {
+        return {
+            statusCode: 400,
+            message: "Invalid order status"
+        };
+    }
+
+    const order = await Order.findById(orderId);
+
+    if (!order) {
+        return {
+            statusCode: 404,
+            message: "Order not found"
+        };
+    }
+
+    if (!allowedTransitions[order.status].includes(newStatus)) {
+        return {
+            statusCode: 400,
+            message: `Cannot change order status from ${order.status} to ${newStatus}`
+        };
+    }
+
+    if (newStatus === "cancelled" && order.paymentStatus === "paid") {
+        return {
+            statusCode: 400,
+            message: "Paid order cancellation requires refund processing"
+        };
+    }
+
+    // Restore stock when order is cancelled
+    if (newStatus === "cancelled") {
+        for (const item of order.items) {
+            await Product.findByIdAndUpdate(
+                item.product,
+                {
+                    $inc: { stock: item.quantity }
+                }
+            );
+        }
+    }
+
+    order.status = newStatus;
+    await order.save();
+
+    return {
+        statusCode: 200,
+        message: "Order status updated successfully",
+        order
     };
 };
