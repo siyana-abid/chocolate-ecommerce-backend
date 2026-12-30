@@ -3,7 +3,8 @@ import {
     getMyOrdersService,
     getOrderByIdService,
     cancelOrderService,
-    getRecentOrdersService
+    getRecentOrdersService,
+     getAllOrdersService
 } from "../services/orderService.js";
 
 
@@ -89,6 +90,20 @@ export const getRecentOrders = async (req, res, next) => {
     try {
 
         const result = await getRecentOrdersService();
+
+        res.status(result.statusCode).json({
+            message: result.message,
+            orders: result.orders
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+// 6. Get All Orders (Admin)
+export const getAllOrders = async (req, res, next) => {
+    try {
+        const result = await getAllOrdersService();
 
         res.status(result.statusCode).json({
             message: result.message,

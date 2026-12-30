@@ -6,7 +6,8 @@ import {
     getMyOrders,
     getOrderById,
     cancelOrder,
-    getRecentOrders
+    getRecentOrders,
+    getAllOrders
 } from "../controllers/orderController.js";
 
 import protect from "../middlewares/authMiddleware.js";
@@ -29,22 +30,6 @@ const router = express.Router();
  *     tags: [Orders]
  *     security:
  *       - BearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               selectedProductIds:
- *                 type: array
- *                 items:
- *                   type: string
- *                 example:
- *                   - 65f123456789abcdef123456
- *               quantity:
- *                 type: integer
- *                 example: 2
  *     responses:
  *       201:
  *         description: Order created successfully
@@ -85,14 +70,11 @@ router.get("/my-orders", protect, getMyOrders);
  *         required: true
  *         schema:
  *           type: string
- *         description: Order ID
  *     responses:
  *       200:
  *         description: Order cancelled successfully
  *       400:
  *         description: Order cannot be cancelled
- *       401:
- *         description: Unauthorized
  *       404:
  *         description: Order not found
  */
@@ -109,12 +91,26 @@ router.put("/cancel/:id", protect, cancelOrder);
  *     responses:
  *       200:
  *         description: Recent orders fetched successfully
+ */
+router.get("/recent", protect, adminOnly, getRecentOrders);
+
+/**
+ * @swagger
+ * /api/orders/all:
+ *   get:
+ *     summary: Get all orders (Admin)
+ *     tags: [Orders]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: All orders fetched successfully
  *       401:
  *         description: Unauthorized
  *       403:
  *         description: Admin access required
  */
-router.get("/recent", protect, adminOnly, getRecentOrders);
+router.get("/all", protect, adminOnly, getAllOrders);
 
 /**
  * @swagger

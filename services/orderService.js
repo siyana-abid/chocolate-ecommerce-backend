@@ -207,3 +207,15 @@ export const getRecentOrdersService = async () => {
         orders
     };
 };
+// 6. Get All Orders (Admin)
+export const getAllOrdersService = async () => {
+    const orders = await Order.find()
+        .populate("user", "name email")
+        .sort({ createdAt: -1 });
+
+    return {
+        statusCode: 200,
+        message: "All orders fetched successfully",
+        orders
+    };
+};
