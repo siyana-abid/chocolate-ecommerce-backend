@@ -235,8 +235,9 @@ export const updateOrderStatusService = async (orderId, newStatus) => {
             message: "Invalid order status"
         };
     }
-
-    const order = await Order.findById(orderId);
+    
+const order = await Order.findById(orderId)
+  .populate("user", "name email");
 
     if (!order) {
         return {
