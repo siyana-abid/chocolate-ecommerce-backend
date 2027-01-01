@@ -1,4 +1,3 @@
-
 import Product from "../models/Product.js";
 
 // 1. Get All Products
@@ -9,7 +8,7 @@ export const getAllProductsService = async (query) => {
         search,
         sort,
         page = 1,
-        limit = 10
+        limit = 100
     } = query;
 
     // FILTERING
@@ -61,7 +60,7 @@ export const getAllProductsService = async (query) => {
 
     const itemsPerPage = Math.min(
         100,
-        Math.max(1, parseInt(limit, 10) || 10)
+        Math.max(1, parseInt(limit, 10) || 100)
     );
 
     const skip = (currentPage - 1) * itemsPerPage;
