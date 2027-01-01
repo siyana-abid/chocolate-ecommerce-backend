@@ -301,11 +301,15 @@ const order = await Order.findById(orderId)
     }
 
     order.status = newStatus;
-    await order.save();
+  if (newStatus === "delivered" && order.paymentMethod === "COD") {
+    order.paymentStatus = "paid";
+}
 
-    return {
-        statusCode: 200,
-        message: "Order status updated successfully",
-        order
-    };
+await order.save();
+
+return {
+    statusCode: 200,
+    message: "Order status updated successfully",
+    order
+};
 };
