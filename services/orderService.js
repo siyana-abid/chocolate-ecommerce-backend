@@ -90,6 +90,7 @@ export const createOrderService = async (
         orderItems.push({
             product: product._id,
             name: product.name,
+              image: product.image,
             price: product.price,
             quantity: item.quantity
         });
