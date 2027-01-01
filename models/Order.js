@@ -21,6 +21,10 @@ const orderSchema = new mongoose.Schema(
           required: true
         },
 
+        image: {
+          type: String
+        },
+
         price: {
           type: Number,
           required: true
@@ -62,7 +66,7 @@ const orderSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["COD"],
+      enum: ["COD", "DEMO"],
       default: "COD"
     },
 

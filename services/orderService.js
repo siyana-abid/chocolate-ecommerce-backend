@@ -33,13 +33,12 @@ export const createOrderService = async (
             message: "Please provide complete delivery details"
         };
     }
-
-    if (paymentMethod !== "COD") {
-        return {
-            statusCode: 400,
-            message: "Only Cash on Delivery is available"
-        };
-    }
+if (!["COD", "DEMO"].includes(paymentMethod)) {
+    return {
+        statusCode: 400,
+        message: "Invalid payment method"
+    };
+}
 
     const cart = await Cart.findOne({
         user: userId
@@ -109,13 +108,14 @@ export const createOrderService = async (
     }
 
     // Create order
-    const order = await Order.create({
-        user: userId,
-        items: orderItems,
-        deliveryDetails,
-        paymentMethod: "COD",
-        totalAmount
-    });
+   const order = await Order.create({
+    user: userId,
+    items: orderItems,
+    deliveryDetails,
+    paymentMethod,
+    paymentStatus: paymentMethod === "DEMO" ? "paid" : "pending",
+    totalAmount
+});
 
     // Remove ordered products from cart
     cart.items = cart.items.filter(item =>
