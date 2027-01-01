@@ -4,7 +4,12 @@ import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
 
 // 1. Create Order
-export const createOrderService = async (userId, selectedProductIds) => {
+export const createOrderService = async (
+    userId,
+    selectedProductIds,
+    deliveryDetails,
+    paymentMethod
+) => {
     if (
         !Array.isArray(selectedProductIds) ||
         selectedProductIds.length === 0
@@ -12,6 +17,27 @@ export const createOrderService = async (userId, selectedProductIds) => {
         return {
             statusCode: 400,
             message: "Please select products to order"
+        };
+    }
+
+    if (
+        !deliveryDetails?.fullName ||
+        !deliveryDetails?.phone ||
+        !deliveryDetails?.address ||
+        !deliveryDetails?.city ||
+        !deliveryDetails?.state ||
+        !deliveryDetails?.pincode
+    ) {
+        return {
+            statusCode: 400,
+            message: "Please provide complete delivery details"
+        };
+    }
+
+    if (paymentMethod !== "COD") {
+        return {
+            statusCode: 400,
+            message: "Only Cash on Delivery is available"
         };
     }
 
@@ -85,6 +111,8 @@ export const createOrderService = async (userId, selectedProductIds) => {
     const order = await Order.create({
         user: userId,
         items: orderItems,
+        deliveryDetails,
+        paymentMethod: "COD",
         totalAmount
     });
 

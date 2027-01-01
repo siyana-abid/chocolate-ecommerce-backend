@@ -14,7 +14,9 @@ export const createOrder = async (req, res, next) => {
     try {
         const result = await createOrderService(
             req.user._id,
-            req.body.selectedProductIds
+            req.body.selectedProductIds,
+            req.body.deliveryDetails,
+            req.body.paymentMethod
         );
 
         res.status(result.statusCode).json({
