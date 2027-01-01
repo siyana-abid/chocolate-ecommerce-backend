@@ -5,12 +5,12 @@ import Order from "../models/Order.js";
 export const getRevenueDataService = async () => {
 
     // Total revenue from delivered and paid orders
-    const orders = await Order.find({
+    const paidDeliveredOrders = await Order.find({
         status: "delivered",
         paymentStatus: "paid"
     });
 
-    const totalRevenue = orders.reduce(
+    const totalRevenue = paidDeliveredOrders.reduce(
         (total, order) => total + order.totalAmount,
         0
     );
@@ -22,6 +22,17 @@ export const getRevenueDataService = async () => {
     const deliveredOrders = await Order.countDocuments({
         status: "delivered"
     });
+
+    // Cancelled orders
+    const cancelledOrders = await Order.countDocuments({
+        status: "cancelled"
+    });
+
+    // Average order value
+    const averageOrderValue =
+        paidDeliveredOrders.length > 0
+            ? totalRevenue / paidDeliveredOrders.length
+            : 0;
 
     // Last 6 months date range
     const today = new Date();
@@ -58,7 +69,7 @@ export const getRevenueDataService = async () => {
         }
     ]);
 
-    // Prepare all 6 months, including months with zero sales
+    // Prepare all 6 months
     const monthlySales = [];
 
     for (let i = 5; i >= 0; i--) {
@@ -95,6 +106,12 @@ export const getRevenueDataService = async () => {
         }
     ]);
 
+    // Pending orders from status aggregation
+    const pendingOrders =
+        statusData.find(
+            (item) => item._id === "pending"
+        )?.count || 0;
+
     const statuses = [
         "pending",
         "confirmed",
@@ -118,6 +135,9 @@ export const getRevenueDataService = async () => {
         totalRevenue,
         totalOrders,
         deliveredOrders,
+        pendingOrders,
+        cancelledOrders,
+        averageOrderValue,
         monthlySales,
         orderStatus
     };
