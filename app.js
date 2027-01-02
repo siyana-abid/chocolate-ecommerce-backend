@@ -18,13 +18,14 @@ import revenueRoutes from "./routes/revenueRoutes.js";
 const app = express();
 
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: [
+        "http://localhost:5173",
+        "http://localhost:5000",
+        "http://127.0.0.1:5000"
+    ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
-
-app.use(express.json());
-
 // Routes
 app.get("/", (req, res) => {
     res.send("Chocolate E-commerce API is running");
