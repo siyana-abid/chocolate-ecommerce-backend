@@ -26,6 +26,7 @@ app.use(cors({
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
+app.use(express.json());
 // Routes
 app.get("/", (req, res) => {
     res.send("Chocolate E-commerce API is running");
